@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function canBo() {
+      return request.auth != null && request.auth.token.email in
+        ['vhha.khaosat@example.com', 'ngocpt6.khaosat@example.com'];
+    }
+    match /shops/{id} { allow read, write: if canBo(); }
+    match /lists/{id} { allow read, write: if canBo(); }
+    match /files/{id} { allow read, write: if canBo(); }
+  }
+}
