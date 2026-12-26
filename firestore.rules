@@ -1,12 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function canBo() {
-      return request.auth != null && request.auth.token.email in
-        ['vhha.khaosat@example.com', 'ngocpt6.khaosat@example.com'];
+    function la(ds) {
+      return request.auth != null && request.auth.token.email in ds;
     }
-    match /shops/{id} { allow read, write: if canBo(); }
-    match /lists/{id} { allow read, write: if canBo(); }
-    match /files/{id} { allow read, write: if canBo(); }
+    function canBo() {
+      return la(['vhha.khaosat@example.com', 'ngocpt6.khaosat@example.com']);
+    }
+    function duocXem() {
+      return canBo() || la(['lanhdao.khaosat@example.com']);
+    }
+    match /shops/{id} { allow read: if duocXem(); allow write: if canBo(); }
+    match /lists/{id} { allow read: if duocXem(); allow write: if canBo(); }
+    match /files/{id} { allow read: if duocXem(); allow write: if canBo(); }
   }
 }

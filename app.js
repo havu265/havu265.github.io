@@ -2,7 +2,7 @@
 import { firebaseConfig } from './config.js';
 const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const $ = i => document.getElementById(i);
-const USERS = ['vhha', 'ngocpt6'], mail = u => u + '.khaosat@example.com';
+const USERS = ['vhha', 'ngocpt6', 'lanhdao'], NAME = { lanhdao: 'Lãnh Đạo' }, mail = u => u + '.khaosat@example.com';
 let signedIn, user = '', A, F, auth, fs, pick = '';
 const ready = new Promise(ok => signedIn = ok);
 const msg = t => { $('lgM').textContent = t; $('lgM').hidden = !t; };
@@ -78,7 +78,7 @@ new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') 
 
 /* ---- đăng nhập ---- */
 function tiles() {
-  $('lgU').innerHTML = USERS.map((u, i) => `<button type="button" data-u="${u}" aria-pressed="${u === pick}"><span class="${i ? 'u1' : ''}">${u[0].toUpperCase()}</span>${u}</button>`).join('');
+  $('lgU').innerHTML = USERS.map((u, i) => `<button type="button" data-u="${u}" aria-pressed="${u === pick}"><span class="${['', 'u1', 'u2'][i]}">${u[0].toUpperCase()}</span>${NAME[u] || u}${i === 2 ? '<br><small>Chỉ xem</small>' : ''}</button>`).join('');
   $('lgF').hidden = !pick; $('lgN').value = pick && mail(pick);
 }
 $('lgU').onclick = e => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.u; msg(''); tiles(); $('lgP').focus(); };
@@ -92,7 +92,7 @@ $('lgF').onsubmit = async e => {
   $('lgB').disabled = false; $('lgB').textContent = 'Đăng nhập';
 };
 window.KS = {
-  account() { if (!user) return; $('acN').textContent = 'Đang dùng tài khoản ' + user; $('acM').hidden = true; $('acD').showModal(); document.activeElement?.blur(); }
+  account() { if (!user) return; $('acN').textContent = 'Đang dùng: ' + (NAME[user] || user); $('acP').textContent = (user === 'lanhdao' ? 'Tài khoản này chỉ xem, không sửa được cửa hàng.' : 'Phiếu mới sẽ gắn tên tài khoản này.') + ' Đăng xuất sẽ xóa dữ liệu khách còn lưu trên máy.'; $('acM').hidden = true; $('acD').showModal(); document.activeElement?.blur(); }
 };
 $('acX').onclick = () => $('acD').close();
 $('acO').onclick = async () => {
@@ -116,9 +116,10 @@ $('acO').onclick = async () => {
     fs = F.initializeFirestore(x, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
   } catch { return msg('Chưa tải được trang. Hãy kiểm tra mạng rồi mở lại.'); }
   A.onAuthStateChanged(auth, u => {
-    const n = USERS.find(k => mail(k) === u?.email); $('login').hidden = !!n; if (!n) return;
-    user = n; try { localStorage.setItem('khaosat-nguoi', JSON.stringify(n)); } catch {}
-    $('hello').textContent = 'Xin chào, ' + n; signedIn();
+    const n = USERS.find(k => mail(k) === u?.email);
+    $('login').hidden = !!n; if (!n) return;
+    user = n; try { localStorage.setItem('khaosat-nguoi', JSON.stringify(NAME[n] || n)); } catch {}
+    dispatchEvent(new Event('ks-user')); signedIn();
   });
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
