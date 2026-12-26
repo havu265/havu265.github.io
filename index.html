@@ -648,5 +648,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur,view}));hot?.ready?hot.re
   db.doc('lists/mine').onSnapshot(s=>{if(s.exists)mine={...s.data()};if(!s.metadata.fromCache)listsOk=true;if(cur&&!$('cols').contains(document.activeElement)){cols();lines();shade()}},()=>{listsOk=false});
 })();
 }</script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=5"></script>
 </body></html>
